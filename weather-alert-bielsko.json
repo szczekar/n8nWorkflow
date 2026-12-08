@@ -1,0 +1,172 @@
+{
+  "name": "weather-alert-bielsko",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=49.82&longitude=19.04&current_weather=true",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -480,
+        208
+      ],
+      "id": "4515e999-5c89-465e-84e9-aacf5de8826b",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fcd265c3-7f88-46d2-a557-eaeb53ed759c",
+              "leftValue": "={{ $json.current_weather.temperature }}",
+              "rightValue": 15,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -256,
+        208
+      ],
+      "id": "eef028c7-6baf-4818-a7e1-140ddb7f9770",
+      "name": "If temperature"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d01fdb0-d853-46a1-8281-7eb34d2e5cd4",
+              "name": "=Komunikat",
+              "value": "=Dziś w Bielsku-Białej jest {{ $json.current_weather.temperature }}°C, a wiatr wieje z prędkością {{ $json.current_weather.windspeed }} km/h. Ubierz kurtkę!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -32,
+        112
+      ],
+      "id": "791ce78c-be5f-4873-adcc-c6bf1baf82f5",
+      "name": "Komunikat jak się ubrać"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0f53193-4225-4f1d-9240-40f782773ec2",
+              "name": "Komunikat",
+              "value": "=Dziś w Bielsku-Białej jest {{ $json.current_weather.temperature }}°C, a wiatr wieje z prędkością {{ $json.current_weather.windspeed }} km/h. Ubierz kurtkę!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -32,
+        304
+      ],
+      "id": "2c5b5893-8340-45a8-a58d-4cc7b3013681",
+      "name": "Komunikat jak się ubrać-2"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -704,
+        208
+      ],
+      "id": "0fb897ea-03ae-47b6-a73a-36bf5e127d4d",
+      "name": "Every day at 7 p.m."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If temperature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If temperature": {
+      "main": [
+        [
+          {
+            "node": "Komunikat jak się ubrać",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Komunikat jak się ubrać-2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day at 7 p.m.": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f2ab20f8-5381-4ba7-a31f-89af13d9f9cd",
+  "meta": {
+    "instanceId": "0c8a85f2a6fbc0f74edb8ca66ccf944a93fe8840560f66c40e7711166450da20"
+  },
+  "nodeGroups": [],
+  "id": "BZMM0Xiw98ML02NL",
+  "tags": []
+}
